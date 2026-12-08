@@ -91,12 +91,17 @@ var connectionString =
 
 // var connectionString = builder.Configuration.GetConnectionString("ConnectionString");
 Console.WriteLine($"Connection String: {connectionString}");
+var serverVersion = new MariaDbServerVersion(new Version(10, 11, 0));
 
 builder.Services.AddDbContext<DBContext>(options =>
-    options.UseMySql(
-        connectionString,
-        ServerVersion.AutoDetect(connectionString)
-    ));
+    // options.UseMySql(
+    //     connectionString,
+    //     ServerVersion.AutoDetect(connectionString)
+    // )
+    options.UseMySql(connectionString, serverVersion)
+    );
+
+
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
