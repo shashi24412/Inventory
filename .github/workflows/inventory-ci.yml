@@ -14,7 +14,7 @@ env:
   ACR_NAME: ${{ vars.ACR_NAME }}
   ACR_LOGIN_SERVER: ${{ vars.ACR_LOGIN_SERVER }}
   IMAGE_NAME: ${{ vars.IMAGE_NAME }}
-  DOCKERFILE_PATH: ./Inventory/Dockerfile
+  DOCKERFILE_PATH: ./Dockerfile
   BUILD_CONTEXT: .
 
 jobs:
