@@ -1,0 +1,60 @@
+{
+    // Debug configurations for InventoryAPI.
+    // Requires the "muhammad-sammy.csharp" extension (bundles the netcoredbg debugger),
+    // because Microsoft's C# debugger only runs inside Microsoft VS Code.
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "InventoryAPI (Debug)",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build",
+            "program": "${workspaceFolder}/InventoryAPI/bin/Debug/net9.0/InventoryAPI.dll",
+            "args": [],
+            "cwd": "${workspaceFolder}/InventoryAPI",
+            "console": "internalConsole",
+            "stopAtEntry": false,
+            "justMyCode": true,
+            "env": {
+                "ASPNETCORE_ENVIRONMENT": "Development",
+                // Program.cs builds the MySQL connection string from these and
+                // ServerVersion.AutoDetect connects at startup, so they must point to a running MySQL.
+                "DB_HOST": "localhost",
+                "DB_PORT": "3306",
+                "DB_NAME": "inventory",
+                "DB_USER": "root",
+                "DB_PASSWORD": ""
+            },
+            "serverReadyAction": {
+                "action": "openExternally",
+                "pattern": "\\bNow listening on:\\s+https?://\\S+",
+                "uriFormat": "http://localhost:5000/swagger"
+            }
+        },
+        {
+            "name": "InventoryAPI (Run migrations)",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build",
+            "program": "${workspaceFolder}/InventoryAPI/bin/Debug/net9.0/InventoryAPI.dll",
+            "args": ["--migrate"],
+            "cwd": "${workspaceFolder}/InventoryAPI",
+            "console": "internalConsole",
+            "stopAtEntry": false,
+            "env": {
+                "ASPNETCORE_ENVIRONMENT": "Development",
+                "DB_HOST": "localhost",
+                "DB_PORT": "3306",
+                "DB_NAME": "inventory",
+                "DB_USER": "root",
+                "DB_PASSWORD": ""
+            }
+        },
+        {
+            "name": "Attach to process",
+            "type": "coreclr",
+            "request": "attach",
+            "processId": "${command:pickProcess}"
+        }
+    ]
+}
