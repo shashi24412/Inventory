@@ -14,5 +14,5 @@ spec:
     - name: http
       protocol: TCP
       port: 80 # External LoadBalancer port
-      targetPort: 8080 # Container port
+      targetPort: 5000 # Container port matching Program.cs & Dockerfile
   type: LoadBalancer
