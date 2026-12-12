@@ -89,18 +89,17 @@ builder.Services.AddScoped<Data.Contract.I_ItemMasterRepository, Data.Repository
 //     $"AllowPublicKeyRetrieval=True;" +
 //     $"SslMode=None;";
 
-Console.WriteLine($"Connection String: {connectionString}");
 // var serverVersion = new MariaDbServerVersion(new Version(10, 11, 0));
 
-builder.Services.AddDbContext<DBContext>(options =>
-    // options.UseMySql(
-    //     connectionString,
-    //     ServerVersion.AutoDetect(connectionString)
-    // )
-    // options.UseMySql(connectionString, serverVersion)
-    );
+// builder.Services.AddDbContext<DBContext>(options =>
+//     options.UseMySql(
+//         connectionString,
+//         ServerVersion.AutoDetect(connectionString)
+//     )
+//     // options.UseMySql(connectionString, serverVersion)
+//     );
 
-    var dbHost = Environment.GetEnvironmentVariable("DB_HOST");
+var dbHost = Environment.GetEnvironmentVariable("DB_HOST");
 var dbPort = Environment.GetEnvironmentVariable("DB_PORT") ?? "1433";
 var dbName = Environment.GetEnvironmentVariable("DB_NAME");
 var dbUser = Environment.GetEnvironmentVariable("DB_USER");
