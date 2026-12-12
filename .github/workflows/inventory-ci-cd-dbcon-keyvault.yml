@@ -72,10 +72,10 @@ jobs:
           kubectl create namespace ${{ vars.K8S_NAMESPACE }} --dry-run=client -o yaml | kubectl apply -f -
 
           # Fetch database secrets from Azure Key Vault
-          DB_HOST=$(az keyvault secret show --vault-name${{ vars.KEY_VAULT_NAME }} --name DB-HOST --query value -o tsv)
-          DB_PORT=$(az keyvault secret show --vault-name${{ vars.KEY_VAULT_NAME }} --name DB-PORT --query value -o tsv)
-          DB_NAME=$(az keyvault secret show --vault-name${{ vars.KEY_VAULT_NAME }} --name DB-NAME --query value -o tsv)
-          DB_USER=$(az keyvault secret show --vault-name${{ vars.KEY_VAULT_NAME }} --name DB-USER --query value -o tsv)
+          DB_HOST=$(az keyvault secret show --vault-name ${{ vars.KEY_VAULT_NAME }} --name DB-HOST --query value -o tsv)
+          DB_PORT=$(az keyvault secret show --vault-name ${{ vars.KEY_VAULT_NAME }} --name DB-PORT --query value -o tsv)
+          DB_NAME=$(az keyvault secret show --vault-name ${{ vars.KEY_VAULT_NAME }} --name DB-NAME --query value -o tsv)
+          DB_USER=$(az keyvault secret show --vault-name ${{ vars.KEY_VAULT_NAME }} --name DB-USER --query value -o tsv)
           DB_PASSWORD=$(az keyvault secret show --vault-name${{ vars.KEY_VAULT_NAME }} --name DB-PASSWORD --query value -o tsv)
 
           # Mask sensitive values in GitHub Actions logs
