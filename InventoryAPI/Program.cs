@@ -100,11 +100,11 @@ builder.Services.AddDbContext<DBContext>(options =>
     // options.UseMySql(connectionString, serverVersion)
     );
 
-    var dbHost = Environment.GetEnvironmentVariable("DB-HOST");
-var dbPort = Environment.GetEnvironmentVariable("DB-PORT") ?? "1433";
-var dbName = Environment.GetEnvironmentVariable("DB-NAME");
-var dbUser = Environment.GetEnvironmentVariable("DB-USER");
-var dbPassword = Environment.GetEnvironmentVariable("DB-PASSWORD");
+    var dbHost = Environment.GetEnvironmentVariable("DB_HOST");
+var dbPort = Environment.GetEnvironmentVariable("DB_PORT") ?? "1433";
+var dbName = Environment.GetEnvironmentVariable("DB_NAME");
+var dbUser = Environment.GetEnvironmentVariable("DB_USER");
+var dbPassword = Environment.GetEnvironmentVariable("DB_PASSWORD");
 
 var connectionString =
     $"Server=tcp:{dbHost},{dbPort};" +
