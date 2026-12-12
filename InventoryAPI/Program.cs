@@ -80,28 +80,41 @@ builder.Services.AddRateLimiter(option =>
 builder.Services.AddScoped<Business.Contract.I_ItemMasterManager, Business.Implementation.ItemMasterManager>();
 builder.Services.AddScoped<Data.Contract.I_ItemMasterRepository, Data.Repository.ItemMasterRepository>();
 
-var connectionString =
-    $"Server={Environment.GetEnvironmentVariable("DB_HOST")};" +
-    $"Port={Environment.GetEnvironmentVariable("DB_PORT")};" +
-    $"Database={Environment.GetEnvironmentVariable("DB_NAME")};" +
-    $"User={Environment.GetEnvironmentVariable("DB_USER")};" +
-    $"Password={Environment.GetEnvironmentVariable("DB_PASSWORD")};" +
-    $"AllowPublicKeyRetrieval=True;" +
-    $"SslMode=None;";
+// var connectionString =
+//     $"Server={Environment.GetEnvironmentVariable("DB_HOST")};" +
+//     $"Port={Environment.GetEnvironmentVariable("DB_PORT")};" +
+//     $"Database={Environment.GetEnvironmentVariable("DB_NAME")};" +
+//     $"User={Environment.GetEnvironmentVariable("DB_USER")};" +
+//     $"Password={Environment.GetEnvironmentVariable("DB_PASSWORD")};" +
+//     $"AllowPublicKeyRetrieval=True;" +
+//     $"SslMode=None;";
 
-// var connectionString = builder.Configuration.GetConnectionString("ConnectionString");
 Console.WriteLine($"Connection String: {connectionString}");
-var serverVersion = new MariaDbServerVersion(new Version(10, 11, 0));
+// var serverVersion = new MariaDbServerVersion(new Version(10, 11, 0));
 
 builder.Services.AddDbContext<DBContext>(options =>
     // options.UseMySql(
     //     connectionString,
     //     ServerVersion.AutoDetect(connectionString)
     // )
-    options.UseMySql(connectionString, serverVersion)
+    // options.UseMySql(connectionString, serverVersion)
     );
 
+    var dbHost = Environment.GetEnvironmentVariable("DB-HOST");
+var dbPort = Environment.GetEnvironmentVariable("DB-PORT") ?? "1433";
+var dbName = Environment.GetEnvironmentVariable("DB-NAME");
+var dbUser = Environment.GetEnvironmentVariable("DB-USER");
+var dbPassword = Environment.GetEnvironmentVariable("DB-PASSWORD");
 
+var connectionString =
+    $"Server=tcp:{dbHost},{dbPort};" +
+    $"Initial Catalog={dbName};" +
+    $"User ID={dbUser};" +
+    $"Password={dbPassword};" +
+    $"Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;";
+
+builder.Services.AddDbContext<DBContext>(options =>
+    options.UseSqlServer(connectionString));
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

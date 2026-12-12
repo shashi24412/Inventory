@@ -55,7 +55,7 @@ public class ItemMasterController : ControllerBase
     // [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Test()
     {
-        return await Task.FromResult(Ok("CI/CD Pipeline Test successful"));
+        return await Task.FromResult(Ok("CI/CD Pipeline Test successfully."));
     }
 
 }
