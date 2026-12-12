@@ -25,8 +25,8 @@ spec:
         app.kubernetes.io/version: initial
     spec:
       containers:
-        - name: inventory
-          image: inventoryapi2026.azurecr.io/inventory:latest
+        - name: inventoryapi
+          image: inventoryapi2026.azurecr.io/inventoryapi:latest
           imagePullPolicy: Always
           ports:
             - name: http
