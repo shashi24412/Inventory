@@ -42,7 +42,7 @@ spec:
           livenessProbe:
             httpGet:
               path: /api/v1/ItemMaster/Test
-              port: 8080
+              port: 5000
             initialDelaySeconds: 15
             periodSeconds: 10
             timeoutSeconds: 2
