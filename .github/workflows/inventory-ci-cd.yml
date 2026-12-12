@@ -72,7 +72,7 @@ jobs:
           kubectl create namespace ${{ vars.K8S_NAMESPACE }} --dry-run=client -o yaml | kubectl apply -f -
           
           # Apply base Kubernetes Deployment and Service manifests
-          kubectl apply -f k8s/deployment.yaml -n ${{ vars.K8S_NAMESPACE }}
+          kubectl apply -f K8s/deployment.yml -n ${{ vars.K8S_NAMESPACE }}
           
           # Update deployment to use the exact commit SHA image built in CI
           NEW_IMAGE="${{ vars.ACR_LOGIN_SERVER }}/${{ vars.IMAGE_NAME }}:${{ github.sha }}"
