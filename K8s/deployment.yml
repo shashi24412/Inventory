@@ -1,17 +1,17 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: filemanagement-deployment
-  namespace: filemanagement-dev
+  name: inventory-deployment
+  namespace: inventory-dev
   labels:
-    app: filemanagement-dev
-    app.kubernetes.io/name: filemanagement
+    app: inventory-dev
+    app.kubernetes.io/name: inventory
 spec:
   replicas: 2
   revisionHistoryLimit: 5
   selector:
     matchLabels:
-      app: filemanagement
+      app: inventory
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -20,7 +20,7 @@ spec:
   template:
     metadata:
       labels:
-        app: filemanagement
+        app: inventory
         app.kubernetes.io/name: inventory
         app.kubernetes.io/version: initial
     spec:
@@ -41,7 +41,7 @@ spec:
               cpu: "100m"
           livenessProbe:
             httpGet:
-              path: /api/user/test
+              path: /api/ItemMaster/Test
               port: 8080
             initialDelaySeconds: 15
             periodSeconds: 10
