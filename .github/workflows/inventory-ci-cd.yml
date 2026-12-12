@@ -3,7 +3,7 @@ name: Build, Push to ACR, and Deploy to AKS
 on:
   push:
     branches:
-      - DevBranch
+      - main
   workflow_dispatch: # Allows manual triggering from the GitHub UI
 
 permissions:
