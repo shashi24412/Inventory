@@ -26,17 +26,17 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Log in to Azure Container Registry
-        run: az acr login --name ${{ vars.ACR_NAME }}
+        run: az acr login --name "${{ vars.ACR_NAME }}"
 
       - name: Build and Push Docker Image to ACR
         run: |
-          IMAGE_TAG=${{ github.sha }}
+          IMAGE_TAG="${{ github.sha }}"
           FULL_IMAGE="${{ vars.ACR_LOGIN_SERVER }}/${{ vars.IMAGE_NAME }}:${IMAGE_TAG}"
           LATEST_IMAGE="${{ vars.ACR_LOGIN_SERVER }}/${{ vars.IMAGE_NAME }}:latest"
           
-          docker build -t $FULL_IMAGE -t $LATEST_IMAGE .
-          docker push $FULL_IMAGE
-          docker push $LATEST_IMAGE
+          docker build -t "$FULL_IMAGE" -t "$LATEST_IMAGE" .
+          docker push "$FULL_IMAGE"
+          docker push "$LATEST_IMAGE"
 
   deploy-to-aks:
     name: Deploy Docker Image to AKS
@@ -61,25 +61,34 @@ jobs:
       - name: Get AKS Kubeconfig Credentials
         run: |
           az aks get-credentials \
-            --resource-group ${{ vars.AKS_RESOURCE_GROUP }} \
-            --name ${{ vars.AKS_CLUSTER_NAME }} \
+            --resource-group "${{ vars.AKS_RESOURCE_GROUP }}" \
+            --name "${{ vars.AKS_CLUSTER_NAME }}" \
             --overwrite-existing
           kubelogin convert-kubeconfig -l azurecli
 
       - name: Sync Key Vault Secrets to AKS
+        env:
+          # Falls back to secrets.KEY_VAULT_NAME if it was saved under Secrets instead of Variables
+          VAULT_NAME: ${{ vars.KEY_VAULT_NAME || secrets.KEY_VAULT_NAME }}
+          K8S_NS: ${{ vars.K8S_NAMESPACE }}
         run: |
+          if [ -z "$VAULT_NAME" ]; then
+            echo "ERROR: KEY_VAULT_NAME is empty. Verify it exists under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
           # Ensure namespace exists before creating the secret
-          kubectl create namespace ${{ vars.K8S_NAMESPACE }} --dry-run=client -o yaml | kubectl apply -f -
+          kubectl create namespace "$K8S_NS" --dry-run=client -o yaml | kubectl apply -f -
 
           # Fetch database secrets from Azure Key Vault
-          DB_HOST=$(az keyvault secret show --vault-name ${{ vars.KEY_VAULT_NAME }} --name DB-HOST --query value -o tsv)
-          DB_PORT=$(az keyvault secret show --vault-name ${{ vars.KEY_VAULT_NAME }} --name DB-PORT --query value -o tsv)
-          DB_NAME=$(az keyvault secret show --vault-name ${{ vars.KEY_VAULT_NAME }} --name DB-NAME --query value -o tsv)
-          DB_USER=$(az keyvault secret show --vault-name ${{ vars.KEY_VAULT_NAME }} --name DB-USER --query value -o tsv)
-          DB_PASSWORD=$(az keyvault secret show --vault-name ${{ vars.KEY_VAULT_NAME }} --name DB-PASSWORD --query value -o tsv)
+          DB_HOST=$(az keyvault secret show --vault-name "$VAULT_NAME" --name "DB-HOST" --query value -o tsv)
+          DB_PORT=$(az keyvault secret show --vault-name "$VAULT_NAME" --name "DB-PORT" --query value -o tsv)
+          DB_NAME=$(az keyvault secret show --vault-name "$VAULT_NAME" --name "DB-NAME" --query value -o tsv)
+          DB_USER=$(az keyvault secret show --vault-name "$VAULT_NAME" --name "DB-USER" --query value -o tsv)
+          DB_PASSWORD=$(az keyvault secret show --vault-name "$VAULT_NAME" --name "DB-PASSWORD" --query value -o tsv)
 
           # Mask sensitive values in GitHub Actions logs
-          echo "DB Host " 
+          echo "::add-mask::$DB_HOST"
           echo "::add-mask::$DB_USER"
           echo "::add-mask::$DB_PASSWORD"
 
@@ -90,25 +99,23 @@ jobs:
             --from-literal=DB_NAME="$DB_NAME" \
             --from-literal=DB_USER="$DB_USER" \
             --from-literal=DB_PASSWORD="$DB_PASSWORD" \
-            -n ${{ vars.K8S_NAMESPACE }} \
+            -n "$K8S_NS" \
             --dry-run=client -o yaml | kubectl apply -f -
 
       - name: Deploy Manifests and Update Image Tag
         run: |
           # Apply base Kubernetes Deployment and Service manifests
-          kubectl apply -f K8s/deployment.yml -n ${{ vars.K8S_NAMESPACE }}
-          kubectl apply -f K8s/service.yml -n ${{ vars.K8S_NAMESPACE }}
+          kubectl apply -f K8s/deployment.yml -n "${{ vars.K8S_NAMESPACE }}"
+          kubectl apply -f K8s/service.yml -n "${{ vars.K8S_NAMESPACE }}"
           
           # Update deployment to use the exact commit SHA image built in CI
           NEW_IMAGE="${{ vars.ACR_LOGIN_SERVER }}/${{ vars.IMAGE_NAME }}:${{ github.sha }}"
-          kubectl set image deployment/${{ vars.K8S_DEPLOYMENTNAME }} \
-            ${{ vars.K8S_CONTAINERNAME }}=$NEW_IMAGE \
-            -n ${{ vars.K8S_NAMESPACE }}
+          kubectl set image "deployment/${{ vars.K8S_DEPLOYMENTNAME }}" \
+            "${{ vars.K8S_CONTAINERNAME }}=$NEW_IMAGE" \
+            -n "${{ vars.K8S_NAMESPACE }}"
 
       - name: Verify Rollout & Service Status
         run: |
-          kubectl rollout status deployment/${{ vars.K8S_DEPLOYMENTNAME }} -n${{ vars.K8S_NAMESPACE }} --timeout=180s
-          kubectl get pods -n ${{ vars.K8S_NAMESPACE }}
-          kubectl get service ${{ vars.K8S_SERVICENAME }} -n${{ vars.K8S_NAMESPACE }}
-
-          # Fetch LoadBalancer External IP
+          kubectl rollout status "deployment/${{ vars.K8S_DEPLOYMENTNAME }}" -n "${{ vars.K8S_NAMESPACE }}" --timeout=180s
+          kubectl get pods -n "${{ vars.K8S_NAMESPACE }}"
+          kubectl get service "${{ vars.K8S_SERVICENAME }}" -n "${{ vars.K8S_NAMESPACE }}"
