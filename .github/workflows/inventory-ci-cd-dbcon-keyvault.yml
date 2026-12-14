@@ -76,9 +76,10 @@ jobs:
           DB_PORT=$(az keyvault secret show --vault-name ${{ vars.KEY_VAULT_NAME }} --name DB-PORT --query value -o tsv)
           DB_NAME=$(az keyvault secret show --vault-name ${{ vars.KEY_VAULT_NAME }} --name DB-NAME --query value -o tsv)
           DB_USER=$(az keyvault secret show --vault-name ${{ vars.KEY_VAULT_NAME }} --name DB-USER --query value -o tsv)
-          DB_PASSWORD=$(az keyvault secret show --vault-name${{ vars.KEY_VAULT_NAME }} --name DB-PASSWORD --query value -o tsv)
+          DB_PASSWORD=$(az keyvault secret show --vault-name ${{ vars.KEY_VAULT_NAME }} --name DB-PASSWORD --query value -o tsv)
 
           # Mask sensitive values in GitHub Actions logs
+          echo "DB Host " 
           echo "::add-mask::$DB_USER"
           echo "::add-mask::$DB_PASSWORD"
 
